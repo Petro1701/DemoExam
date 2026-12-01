@@ -13,7 +13,7 @@ namespace DemoExam
 {
     public partial class MainForm : Form
     {
-        DataTable dataTable = new DataTable(); //Лучше создать внутри класса, чтобы обращаться ото всюду внутри класса, а не создавать заново
+        private DataTable dataTable = new DataTable(); //Лучше создать внутри класса, чтобы обращаться ото всюду внутри класса, а не создавать заново
         public MainForm()
         {
             InitializeComponent();
@@ -28,21 +28,21 @@ namespace DemoExam
             DataGridViewTextBoxColumn idColumn = new DataGridViewTextBoxColumn()
             {
                 Name = "ID",
-                DataPropertyName = "id_student",
+                DataPropertyName = "id",
                 Width = 30,
                 Visible = false
             };
             DataGridViewTextBoxColumn nameColumn = new DataGridViewTextBoxColumn()
             {
                 Name = "Name",
-                DataPropertyName = "name_student",
+                DataPropertyName = "nameStudent",
                 Width = 100,
                 HeaderText = "Имя студента"
             };
             DataGridViewTextBoxColumn emailColumn = new DataGridViewTextBoxColumn()
             {
                 Name = "Email",
-                DataPropertyName = "email",
+                DataPropertyName = "emailStudent",
                 Width = 150,
                 HeaderText = "Почта студента",
                 
@@ -50,7 +50,7 @@ namespace DemoExam
             DataGridViewImageColumn photoColumn = new DataGridViewImageColumn() //класс умеет работать с байтами изображения(BLOB) из БД
             {
                 Name = "Photo",
-                DataPropertyName = "photo_student",
+                DataPropertyName = "PhotoBytesStudent",
                 Width = 100,
                 HeaderText = "Фото студента",
                 ImageLayout = DataGridViewImageCellLayout.Zoom //отрисовка изображения в ячейке
@@ -85,7 +85,7 @@ namespace DemoExam
                 using (MySqlCommand command = new MySqlCommand())
                 {
                     command.Connection = connection;
-                    command.CommandText = "SELECT id_student,name_student,email,photo_student FROM students";
+                    command.CommandText = "SELECT id,nameStudent,emailStudent,PhotoBytesStudent FROM students";
                     connection.Open();
                     using (MySqlDataReader reader = command.ExecuteReader())
                     {
@@ -174,5 +174,39 @@ namespace DemoExam
             }
            
         }
+
+        private void textBoxSearch_Enter(object sender, EventArgs e)
+        {
+            if(textBoxSearch.Text == "Поиск...")
+            {
+                textBoxSearch.Text = string.Empty;
+                textBoxSearch.ForeColor = Color.Black;
+            }
+        }
+
+        private void textBoxSearch_Leave(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(textBoxSearch.Text))
+            {
+                textBoxSearch.Text = "Поиск...";
+                textBoxSearch.ForeColor = Color.Gray;
+            }
+
+        }
+
+        private void textBoxSearch_TextChanged(object sender, EventArgs e)
+        {
+            if (textBoxSearch.Text == "Поиск...") return;
+
+            if(string.IsNullOrEmpty(textBoxSearch.Text))
+            {
+                dataTable.DefaultView.RowFilter = string.Empty;
+                return;
+            }
+            string textSearch = textBoxSearch.Text.Trim();
+            dataTable.DefaultView.RowFilter = $"nameStudent LIKE '%{textSearch}%' OR emailStudent LIKE '%{textSearch}%'";
+        }
+
+       
     }
 }
